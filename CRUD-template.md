@@ -2,6 +2,8 @@
 Данные хранятся в БД MongoDB. Для удобной работы и определения схемы данных используется [mongoosejs](https://mongoosejs.com/docs/guide.html).
 [REST](https://ru.wikipedia.org/wiki/REST)-Запросы обрабатывает NextJS [Route Handlers](https://nextjs.org/docs/app/building-your-application/routing/route-handlers).
 
+
+## 
 Браузер открывает страницу `/events`
 NextJS запускает на сервере генерацию страницы [`src/app/events/page.tsx`](https://github.com/GoWithMeOrg/go-with-me/blob/main/src/app/events/page.tsx), срабатывает компонент `EventListPage`
 Компонент идет за данными в бекенд в функции `getData`:
@@ -29,7 +31,7 @@ const EventListPage: NextPage = async () => {
 };
 ```
 
-## Обработка запросов
+### Обработка запросов
 Запрос `GET http://localhost:3000/api/events` обрабатывается в
 [`src/app/api/events/route.ts`](https://github.com/GoWithMeOrg/go-with-me/blob/main/src/app/api/events/route.ts)
 
@@ -70,4 +72,40 @@ export async function GET(request: NextRequest) {
     });
 }
 ```
+
+### Хранение данных
+Данные хранятся в mongoDB в виде коллекций документов. В JS можно представь  
+Для работы с данными используются модели.
+
+`EventModel` отвечает за работу с `events`
+
+```ts
+// Определяем схему (будет использоваться для валидации)
+// https://mongoosejs.com/docs/schematypes.html
+const EventSchema = new Schema<IEvent>(
+    {
+        organizerId: {
+            type: Schema.Types.ObjectId,
+            required: true,
+        },
+        tripName: {
+            type: String,
+            required: true,
+        },
+        description: String,
+        isPrivate: Boolean,
+        startDate: Date,
+        endDate: Date,
+    },
+    {
+        timestamps: true,
+    },
+);
+
+export default mongoose.model<IEvent>("Event", EventSchema);
+```
+
+CRUD для моделей https://mongoosejs.com/docs/models.html
+
+
 
