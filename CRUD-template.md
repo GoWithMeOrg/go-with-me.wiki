@@ -10,7 +10,8 @@ NextJS запускает на сервере генерацию страниц�
 // Получение данных с бекенда (код упрощен)
 // sessionId нужен, чтобы показывать события только текущего пользователя
 async function getData(sessionId?: string): Promise<{ data: IEvent[] }> {
-    // запрос на [/api/events](http://localhost:3000/api/events) [fetch требует абсолютный путь]
+    // GET запрос на [/api/events](http://localhost:3000/api/events) [fetch требует абсолютный путь]
+    // GET можно не указывать, это значение по умолчанию
     const response = await fetch(`http://localhost:3000/api/events`, {
         headers: { Cookie: `${cookieName}=${sessionId}`},
     });
@@ -20,30 +21,14 @@ async function getData(sessionId?: string): Promise<{ data: IEvent[] }> {
 const EventListPage: NextPage = async () => {
     const cookieStore = cookies();
     const sessionCookie = cookieStore.get(cookieName);
-
+    // нужно прокинуть cookie на сервер-сайд
     const response = await getData(sessionCookie?.value);
     return (
-        <div>
-            <h1>Event List Page</h1>
-            <ul>
-                {response.data.map((event) => (
-                    <li key={event._id}>
-                        <Link href={`/events/${event._id}`}>{event.tripName}</Link>
-                    </li>
-                ))}
-            </ul>
-            <div>
-                <Link href="/events/new">Create New Event</Link>
-            </div>
-        </div>
+        {response.data.map((event) => (<li key={event._id}><Link href={`/events/${event._id}`}>{event.tripName}</Link></li>))}
     );
 };
 ```
 
-
-
-
-## Хранение данных
-
-
 ## Обработка запросов
+Запрос `GET http://localhost:3000/api/events` обрабатывается в
+[`src/app/api/events/route.ts`](https://github.com/GoWithMeOrg/go-with-me/blob/main/src/app/api/events/route.ts)
